@@ -97,6 +97,20 @@
   td.stage-cell{white-space:nowrap;font-weight:600}
   td.nw{white-space:nowrap}
   td.actions{white-space:nowrap}
+  /* closing checks (FYE load to ProB / Workflow closed / Brasstax locked) */
+  #tbl .xcol{display:none}
+  #tbl.showx .xcol{display:table-cell}
+  #tbl th.xtog{cursor:default;text-align:center;padding:4px}
+  .xbtn{border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:6px;width:24px;height:22px;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+  .xbtn:hover{background:#dbeafe}
+  #tbl th.xcol{white-space:normal;min-width:88px;max-width:110px;line-height:1.25;text-align:center}
+  td.xsum{text-align:center;white-space:nowrap;font-size:11px;color:var(--muted)}
+  td.xsum.all{color:#067647;font-weight:700}
+  td.tick{text-align:center}
+  .tickbtn{width:24px;height:24px;border-radius:6px;border:1.5px solid #cbd5e1;background:#fff;color:transparent;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+  .tickbtn:hover{border-color:#16a34a}
+  .tickbtn.on{background:#16a34a;border-color:#16a34a;color:#fff}
+  .tickbtn:disabled{cursor:not-allowed;opacity:.45}
   tr.newrow{background:#f0fdf4}
   tr.unlocked{background:#fffbeb}
   .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
@@ -441,6 +455,10 @@ body.present .metric .mv{font-size:24px}
           <th data-k="amgr">Audit Manager (ProB)</th>
           <th data-k="apic">Audit PIC (ProB)</th>
           <th data-k="fees" class="right">2025 Form C Fee</th>
+          <th class="nosort xtog" title="Show / hide closing checks"><button type="button" class="xbtn" id="xToggle">+</button></th>
+          <th data-k="fyeProb" class="xcol">FYE Load to ProB</th>
+          <th data-k="wfClosed" class="xcol">Workflow (Closed)</th>
+          <th data-k="btLocked" class="xcol">Brasstax (Locked)</th>
           <th class="nosort">Actions</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
@@ -529,6 +547,7 @@ function normalize(arr){
     r.cstatus=r.cstatus.toUpperCase().trim();
     NUMFIELDS.forEach(k=>{r[k]=r[k]===''||r[k]==null?'':(+String(r[k]).replace(/,/g,'')||0);});
     r.no=r.no===''||r.no==null?'':+r.no||r.no;
+    TICK_KEYS.forEach(k=>{r[k]=r[k]===true||/^(yes|y|true|1|✓|✔)$/i.test(String(r[k]||'').trim());});
     if(autoTax(r))r._dirty=true;
     deriveStage(r);
   });
@@ -547,12 +566,16 @@ function autoTax(r){
 }
 function deriveStage(r){const no=TAX_TO_STAGE[r.tax]||0;r.stageNo=no;r.stage=no?stageByNo[no].label:'Not set';}
 const DB_MAP={_id:'uid',no:'no',crm:'crm',name:'name',group:'grp',cstatus:'cstatus',backlog:'backlog',diff:'diff',reviewer:'reviewer',pic:'pic',picFill:'pic_fill',tax:'tax',
-  taxDate:'tax_date',mitrsDate:'mitrs_date',eotDate:'eot_date',wipDate:'wip_date',draftDate:'draft_date',audit:'audit',accRec:'acc_rec',auditor:'auditor',branch:'branch',amgr:'amgr',apic:'apic',fees:'fees',invNo:'inv_no',invAmt:'inv_amt'};
+  taxDate:'tax_date',mitrsDate:'mitrs_date',eotDate:'eot_date',wipDate:'wip_date',draftDate:'draft_date',audit:'audit',accRec:'acc_rec',auditor:'auditor',branch:'branch',amgr:'amgr',apic:'apic',fees:'fees',invNo:'inv_no',invAmt:'inv_amt',
+  fyeProb:'fye_prob',wfClosed:'wf_closed',btLocked:'bt_locked'};
+// Closing checks: saved once the fye_prob / wf_closed / bt_locked boolean columns exist in jun_fye_cases
+const TICKS=[{k:'fyeProb',l:'FYE Load to ProB'},{k:'wfClosed',l:'Workflow (Closed)'},{k:'btLocked',l:'Brasstax (Locked)'}];
+const TICK_KEYS=TICKS.map(t=>t.k);let HAS_TICKS=false;
 // Inv No./Inv Amt are saved only once the inv_no / inv_amt columns exist in jun_fye_cases
 let HAS_INV=false;
 const DB_DATES=['taxDate','mitrsDate','eotDate','wipDate','draftDate','accRec'];
-function dbToApp(row){const r={};for(const k in DB_MAP){const v=row[DB_MAP[k]];r[k]=v==null?'':v;}r.fees=row.fees==null?'':+row.fees;r.invAmt=row.inv_amt==null?'':+row.inv_amt;r.no=row.no==null?'':row.no;return r;}
-function appToDb(r){const o={};for(const k in DB_MAP){if(!HAS_INV&&(k==='invNo'||k==='invAmt'))continue;let v=r[k];
+function dbToApp(row){const r={};for(const k in DB_MAP){const v=row[DB_MAP[k]];r[k]=v==null?'':v;}TICK_KEYS.forEach(k=>{r[k]=row[DB_MAP[k]]===true;});r.fees=row.fees==null?'':+row.fees;r.invAmt=row.inv_amt==null?'':+row.inv_amt;r.no=row.no==null?'':row.no;return r;}
+function appToDb(r){const o={};for(const k in DB_MAP){if(!HAS_INV&&(k==='invNo'||k==='invAmt'))continue;if(TICK_KEYS.includes(k)){if(HAS_TICKS)o[DB_MAP[k]]=!!r[k];continue;}let v=r[k];
   if(DB_DATES.includes(k))v=v?String(v).slice(0,10):null;
   else if(k==='fees'||k==='invAmt')v=v===''||v==null?null:+v;
   else if(k==='no')v=v===''||v==null||isNaN(+v)?null:+v;
@@ -567,6 +590,7 @@ async function cloudLoad(){
   const {data:rows,error}=await sb.from('jun_fye_cases').select('*').order('no',{ascending:true,nullsFirst:false});
   if(error){setSync('Load failed',true);modal({title:'Could not load cases',msg:error.message,buttons:[{t:'OK'}]});return;}
   HAS_INV=rows.length?('inv_no' in rows[0]&&'inv_amt' in rows[0]):HAS_INV;
+  HAS_TICKS=rows.length?('fye_prob' in rows[0]&&'wf_closed' in rows[0]&&'bt_locked' in rows[0]):HAS_TICKS;
   data=normalize(rows.map(dbToApp));deletedIds=[];
   const auto=data.filter(r=>r._dirty).length;
   initFilters();render();
@@ -758,6 +782,10 @@ function gInvNo(r){if(!HAS_INV)return `<td class="nw lockc" title="${INV_OFF}"><
   return `<td class="ed" contenteditable="true" data-id="${r._id}" data-k="invNo">${esc(r.invNo)}</td>`;}
 function gInvAmt(r){if(!HAS_INV)return `<td class="right lockc" title="${INV_OFF}"><span class="muted">—</span></td>`;
   return `<td class="ed num right" contenteditable="true" data-id="${r._id}" data-k="invAmt">${r.invAmt===''?'':fmt(r.invAmt)}</td>`;}
+const TICK_OFF='These ticks can be saved once the fye_prob, wf_closed and bt_locked columns are added to the database';
+function gTicks(r){const n=TICK_KEYS.filter(k=>r[k]).length;
+  return `<td class="xsum ${n===3?'all':''}" title="${TICKS.map(t=>(r[t.k]?'✓ ':'✗ ')+t.l).join('\n')}">${n===3?'✓ 3/3':n+'/3'}</td>`+
+    TICKS.map(t=>`<td class="xcol tick"><button type="button" class="tickbtn ${r[t.k]?'on':''}" data-id="${r._id}" data-k="${t.k}" title="${HAS_TICKS?esc(t.l)+(r[t.k]?' — done (click to undo)':' — click to tick'):TICK_OFF}"${HAS_TICKS?'':' disabled'}>✓</button></td>`).join('');}
 function renderRegister(){
   data.forEach(r=>{const d=wipDays(r);r.wipDays=d==null?-1:d;});
   const rows=filtered();$('rowCount').textContent=rows.length;
@@ -775,6 +803,7 @@ function renderRegister(){
       ${lockedMaster(r)?gLock(r,'diff')+gLock(r,'audit')+gLock(r,'accRec',true)+gLock(r,'auditor')+gLock(r,'branch')+gLock(r,'amgr')+gLock(r,'apic')
         :gSel(r,'diff',DIFFS)+gSel(r,'audit',AUDIT_OPTS)+gDate(r,'accRec')+gText(r,'auditor')+gText(r,'branch')+gText(r,'amgr')+gText(r,'apic')}
       ${editable(r)?`<td class="ed num right" contenteditable="true" data-id="${r._id}" data-k="fees">${r.fees===''?'':r.fees}</td>`:`<td class="right">${r.fees!==''?fmt(r.fees):'<span class="muted">—</span>'}</td>`}
+      ${gTicks(r)}
       <td class="actions"><button class="rowbtn edit" data-id="${r._id}" title="${r.unlocked?'Lock row':'Edit / unlock fields'}">${r.unlocked?'🔓':'✏️'}</button>${IS_ADMIN?`<button class="rowbtn del" data-id="${r._id}" title="Delete client (admin)">🗑️</button>`:''}</td>
     </tr>`;}).join('');
   $('scrollTopInner').style.width=$('tbl').scrollWidth+'px';
@@ -786,6 +815,8 @@ function setFreeze(){const th=document.querySelectorAll('#tbl thead th');if(th.l
 window.addEventListener('resize',()=>setFreeze());
 const recById=id=>data.find(d=>d._id===id);
 $('tbody').addEventListener('click',e=>{
+  const tb=e.target.closest('.tickbtn');
+  if(tb){const r=recById(tb.dataset.id);if(!r||!HAS_TICKS)return;r[tb.dataset.k]=!r[tb.dataset.k];touch(r);renderRegister();return;}
   const btn=e.target.closest('.rowbtn');if(!btn)return;const r=recById(btn.dataset.id);if(!r)return;
   if(btn.classList.contains('del')){if(!IS_ADMIN)return;ask('Delete client?',(r.name||r.crm||'(unnamed)')+' will be removed for everyone when you click Save.','Delete',()=>{if(!r.isNew)deletedIds.push(r._id);data.splice(data.indexOf(r),1);markUnsaved();render();});}
   else{r.unlocked=!r.unlocked;renderRegister();}
@@ -810,10 +841,15 @@ $('tbody').addEventListener('focusout',e=>{
   else r[k]=td.textContent.trim();
   touch(r);
 });
+// "+" header button: show / hide the three closing-check columns (remembered per browser)
+const XKEY='junfye2026_showticks';
+function setTickCols(on){$('tbl').classList.toggle('showx',on);const b=$('xToggle');b.textContent=on?'−':'+';b.title=on?'Hide closing checks':'Show closing checks: FYE Load to ProB, Workflow (Closed), Brasstax (Locked)';store.set(XKEY,on?'1':'');$('scrollTopInner').style.width=$('tbl').scrollWidth+'px';}
+$('xToggle').addEventListener('click',e=>{e.stopPropagation();setTickCols(!$('tbl').classList.contains('showx'));});
+setTickCols(store.get(XKEY)==='1');
 let sortK=null,sortDir=1;
 document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.addEventListener('click',()=>{
   const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=1;}
-  data.sort((a,b)=>{let x=a[k],y=b[k];if(typeof x==='number'||typeof y==='number'){x=+x||0;y=+y||0;}else{x=String(x||'').toLowerCase();y=String(y||'').toLowerCase();}return (x>y?1:x<y?-1:0)*sortDir;});
+  data.sort((a,b)=>{let x=a[k],y=b[k];if(typeof x==='number'||typeof y==='number'||typeof x==='boolean'||typeof y==='boolean'){x=+x||0;y=+y||0;}else{x=String(x||'').toLowerCase();y=String(y||'').toLowerCase();}return (x>y?1:x<y?-1:0)*sortDir;});
   renderRegister();
 }));
 
@@ -841,6 +877,9 @@ const XL_COLS=[
   {h:'Audit Manager (ProB)',k:'amgr',w:30},
   {h:'Audit PIC (ProB)',k:'apic',w:32},
   {h:'2025 Form C Fees',k:'fees',w:16,t:'money'},
+  {h:'FYE Load to ProB',k:'fyeProb',w:14,t:'tick',opt:true},
+  {h:'Workflow (Closed)',k:'wfClosed',w:14,t:'tick',opt:true},
+  {h:'Brasstax (Locked)',k:'btLocked',w:14,t:'tick',opt:true},
 ];
 const DIFF_FILL={Easy:'FFE2EFDA',Moderate:'FFFFF2CC',Difficult:'FFFCE4D6',Complex:'FFF8CBAD'};
 const XL_LEGACY={'OUTSTANDING':'Nth Received','REVIEW':'In Review'};
@@ -868,12 +907,14 @@ async function buildWorkbook(){
     XL_COLS.forEach((c,i)=>{const cell=row.getCell(i+1);let v=r[c.k];
       if(c.t==='date')v=toXlDate(v);
       else if(c.t==='money')v=v===''||v==null?null:+v;
+      else if(c.t==='tick')v=r[c.k]?'✓':null;
       else if(c.t==='int')v=v===''||v==null?null:(isNaN(+v)?String(v):+v);
       else v=v===''||v==null?null:String(v);
       cell.value=v;
       cell.font={name:'Arial',size:10};cell.alignment={vertical:'top'};cell.border=border;
       if(c.t==='date')cell.numFmt='dd/mm/yyyy';
       if(c.t==='money')cell.numFmt='#,##0.00';
+      if(c.t==='tick'){cell.alignment={vertical:'top',horizontal:'center'};if(v)cell.font={name:'Arial',size:10,bold:true,color:{argb:'FF008A17'}};}
       const fill=c.k==='diff'?DIFF_FILL[r.diff]:(c.k==='pic'?r.picFill:null);
       if(fill)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:fill}};
     });});
@@ -912,7 +953,7 @@ async function importExcel(file){
   const ExcelJS=await loadExcelJS();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
   const ws=wb.getWorksheet('Sheet2')||wb.worksheets[0];if(!ws)throw new Error('No worksheet found');
   const head={};ws.getRow(1).eachCell((c,col)=>{head[cellText(c.value)]=col;});
-  const miss=XL_COLS.filter(c=>!head[c.h]).map(c=>c.h);if(miss.length>3)throw new Error('This is not the June FYE layout (missing: '+miss.slice(0,5).join(', ')+'…)');
+  const miss=XL_COLS.filter(c=>!c.opt&&!head[c.h]).map(c=>c.h);if(miss.length>3)throw new Error('This is not the June FYE layout (missing: '+miss.slice(0,5).join(', ')+'…)');
   const out=[];
   for(let r=2;r<=ws.rowCount;r++){const row=ws.getRow(r),o={};let any=false;
     XL_COLS.forEach(c=>{const col=head[c.h];if(!col)return;const cell=row.getCell(col);let v=cellText(cell.value);if(v!=='')any=true;
