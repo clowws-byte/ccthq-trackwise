@@ -100,16 +100,25 @@
   /* closing checks (FYE load to ProB / Workflow closed / Brasstax locked) */
   #tbl .xcol{display:none}
   #tbl.showx .xcol{display:table-cell}
-  #tbl th.xtog{cursor:default;text-align:center;padding:4px}
-  .xbtn{border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:6px;width:24px;height:22px;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0}
-  .xbtn:hover{background:#dbeafe}
-  #tbl th.xcol{white-space:normal;min-width:88px;max-width:110px;line-height:1.25;text-align:center}
-  td.xsum{text-align:center;white-space:nowrap;font-size:11px;color:var(--muted)}
-  td.xsum.all{color:#067647;font-weight:700}
-  td.tick{text-align:center}
-  .tickbtn{width:24px;height:24px;border-radius:6px;border:1.5px solid #cbd5e1;background:#fff;color:transparent;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0}
-  .tickbtn:hover{border-color:#16a34a}
-  .tickbtn.on{background:#16a34a;border-color:#16a34a;color:#fff}
+  #tbl th.xtog{cursor:default;text-align:center;padding:4px 6px;border-left:2px solid #16a34a}
+  #tbl td.xsum{border-left:2px solid #16a34a}
+  .xbtn{border:none;background:#16a34a;color:#fff;border-radius:7px;width:28px;height:26px;font-size:18px;font-weight:800;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(22,163,74,.45)}
+  .xbtn:hover{background:#15803d}
+  #tbl.showx th.xtog .xbtn{background:#475569;box-shadow:none}
+  #tbl th.xcol{white-space:normal;min-width:96px;max-width:116px;line-height:1.3;text-align:center;background:#dcfce7;color:#14532d;font-weight:800;font-size:11px;border-bottom:2px solid #16a34a}
+  #tbl .xcol.xlast{border-right:2px solid #16a34a}
+  #tbl td.xcol{background:#f7fef9}
+  #tbl td.xsum{text-align:center;white-space:nowrap;vertical-align:middle}
+  .xpill{display:inline-block;min-width:44px;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px;border:1.5px solid}
+  .xpill.all{background:#16a34a;border-color:#16a34a;color:#fff}
+  .xpill.part{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+  .xpill.none{background:#f1f5f9;border-color:#cbd5e1;color:#64748b}
+  #tbl td.tick{text-align:center;vertical-align:middle}
+  .tickbtn{width:28px;height:28px;border-radius:7px;border:2px solid #94a3b8;background:#fff;color:transparent;font-size:18px;font-weight:900;line-height:1;cursor:pointer;padding:0;transition:transform .08s}
+  .tickbtn:hover{border-color:#16a34a;color:#86efac}
+  .tickbtn:active{transform:scale(.9)}
+  .tickbtn.on{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 1px 4px rgba(22,163,74,.5)}
+  .tickbtn.on:hover{background:#15803d;color:#fff}
   .tickbtn:disabled{cursor:not-allowed;opacity:.45}
   tr.newrow{background:#f0fdf4}
   tr.unlocked{background:#fffbeb}
@@ -445,6 +454,10 @@ body.present .metric .mv{font-size:24px}
           <th data-k="eotDate">EOT Date (If any)</th>
           <th data-k="invNo">Inv No.</th>
           <th data-k="invAmt" class="right">Inv Amt</th>
+          <th class="nosort xtog" title="Show / hide closing checks"><button type="button" class="xbtn" id="xToggle">+</button></th>
+          <th data-k="fyeProb" class="xcol">FYE Load to ProB</th>
+          <th data-k="wfClosed" class="xcol">Workflow (Closed)</th>
+          <th data-k="btLocked" class="xcol xlast">Brasstax (Locked)</th>
           <th data-k="cstatus">Client Status</th>
           <th data-k="backlog">Backlog Year</th>
           <th data-k="diff">Difficulty</th>
@@ -455,10 +468,6 @@ body.present .metric .mv{font-size:24px}
           <th data-k="amgr">Audit Manager (ProB)</th>
           <th data-k="apic">Audit PIC (ProB)</th>
           <th data-k="fees" class="right">2025 Form C Fee</th>
-          <th class="nosort xtog" title="Show / hide closing checks"><button type="button" class="xbtn" id="xToggle">+</button></th>
-          <th data-k="fyeProb" class="xcol">FYE Load to ProB</th>
-          <th data-k="wfClosed" class="xcol">Workflow (Closed)</th>
-          <th data-k="btLocked" class="xcol">Brasstax (Locked)</th>
           <th class="nosort">Actions</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
@@ -784,8 +793,8 @@ function gInvAmt(r){if(!HAS_INV)return `<td class="right lockc" title="${INV_OFF
   return `<td class="ed num right" contenteditable="true" data-id="${r._id}" data-k="invAmt">${r.invAmt===''?'':fmt(r.invAmt)}</td>`;}
 const TICK_OFF='These ticks can be saved once the fye_prob, wf_closed and bt_locked columns are added to the database';
 function gTicks(r){const n=TICK_KEYS.filter(k=>r[k]).length;
-  return `<td class="xsum ${n===3?'all':''}" title="${TICKS.map(t=>(r[t.k]?'✓ ':'✗ ')+t.l).join('\n')}">${n===3?'✓ 3/3':n+'/3'}</td>`+
-    TICKS.map(t=>`<td class="xcol tick"><button type="button" class="tickbtn ${r[t.k]?'on':''}" data-id="${r._id}" data-k="${t.k}" title="${HAS_TICKS?esc(t.l)+(r[t.k]?' — done (click to undo)':' — click to tick'):TICK_OFF}"${HAS_TICKS?'':' disabled'}>✓</button></td>`).join('');}
+  return `<td class="xsum" title="${TICKS.map(t=>(r[t.k]?'✓ ':'✗ ')+t.l).join('\n')}"><span class="xpill ${n===3?'all':n?'part':'none'}">${n===3?'✓ 3/3':n+'/3'}</span></td>`+
+    TICKS.map((t,i)=>`<td class="xcol tick${i===2?' xlast':''}"><button type="button" class="tickbtn ${r[t.k]?'on':''}" data-id="${r._id}" data-k="${t.k}" title="${HAS_TICKS?esc(t.l)+(r[t.k]?' — done (click to undo)':' — click to tick'):TICK_OFF}"${HAS_TICKS?'':' disabled'}>✓</button></td>`).join('');}
 function renderRegister(){
   data.forEach(r=>{const d=wipDays(r);r.wipDays=d==null?-1:d;});
   const rows=filtered();$('rowCount').textContent=rows.length;
@@ -798,12 +807,11 @@ function renderRegister(){
       <td class="stage-cell"><span class="spill" style="background:${(sc?sc.hex:UNSET_HEX)}1f;border-color:${(sc?sc.hex:UNSET_HEX)}66"><span class="sdot" style="background:${sc?sc.hex:UNSET_HEX}"></span>${sc?sc.no+' '+sc.label:'Not set'}</span></td>
       <td class="nw">${r.wipDate?esc(dmy(r.wipDate)):'<span class="muted">—</span>'}</td>${gWipDays(r)}
       ${gDate(r,'taxDate',true)}${gDate(r,'mitrsDate',true)}${gDate(r,'eotDate',true)}
-      ${gInvNo(r)}${gInvAmt(r)}
+      ${gInvNo(r)}${gInvAmt(r)}${gTicks(r)}
       ${gSel(r,'cstatus',CSTATUS_OPTS)}${gText(r,'backlog')}
       ${lockedMaster(r)?gLock(r,'diff')+gLock(r,'audit')+gLock(r,'accRec',true)+gLock(r,'auditor')+gLock(r,'branch')+gLock(r,'amgr')+gLock(r,'apic')
         :gSel(r,'diff',DIFFS)+gSel(r,'audit',AUDIT_OPTS)+gDate(r,'accRec')+gText(r,'auditor')+gText(r,'branch')+gText(r,'amgr')+gText(r,'apic')}
       ${editable(r)?`<td class="ed num right" contenteditable="true" data-id="${r._id}" data-k="fees">${r.fees===''?'':r.fees}</td>`:`<td class="right">${r.fees!==''?fmt(r.fees):'<span class="muted">—</span>'}</td>`}
-      ${gTicks(r)}
       <td class="actions"><button class="rowbtn edit" data-id="${r._id}" title="${r.unlocked?'Lock row':'Edit / unlock fields'}">${r.unlocked?'🔓':'✏️'}</button>${IS_ADMIN?`<button class="rowbtn del" data-id="${r._id}" title="Delete client (admin)">🗑️</button>`:''}</td>
     </tr>`;}).join('');
   $('scrollTopInner').style.width=$('tbl').scrollWidth+'px';
@@ -867,6 +875,9 @@ const XL_COLS=[
   {h:'EOT Date (If any)',k:'eotDate',w:24.109375,t:'date'},
   {h:'Inv No.',k:'invNo',w:14},
   {h:'Inv Amt',k:'invAmt',w:14,t:'money'},
+  {h:'FYE Load to ProB',k:'fyeProb',w:14,t:'tick',opt:true},
+  {h:'Workflow (Closed)',k:'wfClosed',w:14,t:'tick',opt:true},
+  {h:'Brasstax (Locked)',k:'btLocked',w:14,t:'tick',opt:true},
   {h:'Client Status',k:'cstatus',w:12.21875},
   {h:'Backlog Year',k:'backlog',w:12.77734375},
   {h:'Difficulty',k:'diff',w:8.5546875},
@@ -877,9 +888,6 @@ const XL_COLS=[
   {h:'Audit Manager (ProB)',k:'amgr',w:30},
   {h:'Audit PIC (ProB)',k:'apic',w:32},
   {h:'2025 Form C Fees',k:'fees',w:16,t:'money'},
-  {h:'FYE Load to ProB',k:'fyeProb',w:14,t:'tick',opt:true},
-  {h:'Workflow (Closed)',k:'wfClosed',w:14,t:'tick',opt:true},
-  {h:'Brasstax (Locked)',k:'btLocked',w:14,t:'tick',opt:true},
 ];
 const DIFF_FILL={Easy:'FFE2EFDA',Moderate:'FFFFF2CC',Difficult:'FFFCE4D6',Complex:'FFF8CBAD'};
 const XL_LEGACY={'OUTSTANDING':'Nth Received','REVIEW':'In Review'};
