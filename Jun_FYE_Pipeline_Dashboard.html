@@ -97,6 +97,42 @@
   td.stage-cell{white-space:nowrap;font-weight:600}
   td.nw{white-space:nowrap}
   td.actions{white-space:nowrap}
+  /* month end checklist */
+  .mehead{display:flex;align-items:center;gap:8px}
+  .mehead select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;font-family:inherit;background:#fff}
+  .mesum{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .mesum .bigpct{font-size:30px;font-weight:800;color:#16a34a;line-height:1}
+  .mesum .bigpct.part{color:#b45309}.mesum .bigpct.none{color:#64748b}
+  .mesum .sumtx{font-size:13px;color:var(--muted)}
+  .mesum .sumtx b{color:var(--ink)}
+  .mesum .sumbar{flex:1;min-width:220px;height:14px;border-radius:99px;background:#eef2f7;overflow:hidden}
+  .mesum .sumbar b{display:block;height:100%;background:#16a34a;border-radius:99px;transition:width .3s}
+  .meitem{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-left:5px solid #cbd5e1;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .meitem.done{border-left-color:#16a34a;background:#f7fef9}
+  .mebtn{width:40px;height:40px;border-radius:10px;border:2.5px solid #94a3b8;background:#fff;color:transparent;font-size:24px;font-weight:900;line-height:1;cursor:pointer;padding:0;transition:transform .08s}
+  .mebtn:hover{border-color:#16a34a;color:#86efac}
+  .mebtn:active{transform:scale(.9)}
+  .mebtn.on{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 6px rgba(22,163,74,.45)}
+  .mebtn:disabled{opacity:.5;cursor:wait}
+  .metop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .melabel{font-size:15px;font-weight:800;color:var(--ink)}
+  .meitem.done .melabel{color:#14532d}
+  .meby{font-size:12px;color:#067647;font-weight:600}
+  .meby.no{color:var(--muted);font-weight:400}
+  .meadm{margin-left:auto;display:flex;gap:4px}
+  .meprog{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+  .meprog .bar{flex:1;max-width:420px;height:10px;border-radius:99px;background:#eef2f7;overflow:hidden}
+  .meprog .bar b{display:block;height:100%;border-radius:99px}
+  .meprog .cnt{font-weight:700;color:var(--ink);white-space:nowrap}
+  .meprog a{color:#2563eb;cursor:pointer;text-decoration:underline;white-space:nowrap}
+  .meout{margin-top:8px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;font-size:12px}
+  .meout table{width:100%;border-collapse:collapse}
+  .meout td,.meout th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .meout th{background:#f8fafc;color:var(--muted);font-size:11px;position:sticky;top:0}
+  .menote{margin-top:8px;width:100%;max-width:560px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;font-family:inherit}
+  .menote:focus{outline:2px solid #2563eb}
+  #mText.edit{min-height:0;height:60px;font-size:14px;background:#fff;border:1px solid #2563eb}
+  .meadd{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
   /* closing checks (FYE load to ProB / Workflow closed / Brasstax locked) */
   #tbl .xcol{display:none}
   #tbl.showx .xcol{display:table-cell}
@@ -380,6 +416,7 @@ body.present .metric .mv{font-size:24px}
 
   <nav class="tabs">
     <button class="tab active" data-page="dash">📊 Pipeline Dashboard</button>
+    <button class="tab" data-page="me">✅ Month End Checklist</button>
     <button class="tab" data-page="team">👥 Team Monitor</button>
     <button class="tab" data-page="reg">📋 Case Register</button>
     <button class="tab" data-page="log" id="tabLog" hidden>📒 Log Book</button>
@@ -407,6 +444,15 @@ body.present .metric .mv{font-size:24px}
       <h3>Pipeline stage by audit status (ProB) <small class="muted">— tax work follows the audited accounts</small></h3>
       <div class="tblbox" id="auditMatrix"></div>
     </div>
+  </section>
+
+  <section id="page-me" class="page" hidden>
+    <div class="pagehead"><div><h2 class="pgttl">Month End Checklist</h2><div class="pgsub">Tick each item once it is done for the month · progress bars come from the closing checks in the Case Register</div></div>
+      <div class="mehead"><label class="scopelbl" for="meMonth">Month</label><select id="meMonth"></select></div></div>
+    <div class="card mesum" id="meSum"></div>
+    <div id="meList"></div>
+    <div class="meadd" id="meAddBox" hidden><button class="btn" id="meAdd">＋ Add checklist item</button><span class="hint">Admins only · items apply to every month</span></div>
+    <p class="hint" id="meMsg">Ticks and notes save straight away for everyone.</p>
   </section>
 
   <section id="page-team" class="page" hidden>
@@ -632,12 +678,12 @@ function unionList(base,k){const s=new Set(base);uniq(k).forEach(v=>s.add(v));re
 function workdays(from,to){let d=new Date(from),n=0;d.setHours(0,0,0,0);to=new Date(to);to.setHours(0,0,0,0);while(d<=to){const w=d.getDay();if(w&&w!==6)n++;d.setDate(d.getDate()+1);}return n;}
 
 /* ---------- modal (replaces alert/confirm, which embedded viewers block) ---------- */
-function modal({title,msg,text,buttons}){
+function modal({title,msg,text,buttons,editable}){
   $('mTitle').textContent=title;$('mMsg').textContent=msg||'';
-  const ta=$('mText');ta.hidden=text==null;ta.value=text||'';
+  const ta=$('mText');ta.hidden=text==null;ta.value=text||'';ta.readOnly=!editable;ta.classList.toggle('edit',!!editable);
   $('mAct').innerHTML='';
   buttons.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||'');el.textContent=b.t;el.onclick=()=>{if(b.keep){b.fn&&b.fn(el);return;}closeModal();b.fn&&b.fn();};$('mAct').appendChild(el);});
-  $('modal').classList.add('open');
+  $('modal').classList.add('open');if(editable)setTimeout(()=>{ta.focus();ta.select();},30);
 }
 function closeModal(){$('modal').classList.remove('open');}
 function ask(title,msg,okText,fn){modal({title,msg,buttons:[{t:'Cancel'},{t:okText,cls:'primary',fn}]});}
@@ -998,7 +1044,70 @@ function parseCSV(text){
 }
 
 /* ---------- toolbar ---------- */
-function render(){renderDash();renderTeam();renderRegister();}
+/* ---------- Month End Checklist (tables jun_fye_me_items / jun_fye_me_checks) ---------- */
+let meItems=[],meChecks={},meMonth='',meLoaded=false,meOpen={};
+const meMonths=(()=>{const out=[];for(let d=new Date(2026,6,1);d<=new Date(2027,2,1);d.setMonth(d.getMonth()+1))out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));return out;})();
+const meLabel=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});};
+const meWhen=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+function meInitMonths(){const now=new Date(),cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  meMonth=meMonths.includes(cur)?cur:(cur<meMonths[0]?meMonths[0]:meMonths[meMonths.length-1]);
+  $('meMonth').innerHTML=meMonths.map(m=>`<option value="${m}" ${m===meMonth?'selected':''}>${meLabel(m)}</option>`).join('');}
+function meMsg(t,bad){const el=$('meMsg');el.textContent=t;el.style.color=bad?'#b42318':'';}
+async function meLoad(){
+  if(!sb)return;meMsg('Loading…');
+  const [it,ch]=await Promise.all([sb.from('jun_fye_me_items').select('*').eq('active',true).order('sort').order('created_at'),sb.from('jun_fye_me_checks').select('*').eq('month',meMonth)]);
+  if(it.error||ch.error){meMsg('Could not load the checklist: '+((it.error||ch.error).message),true);return;}
+  meItems=it.data||[];meChecks={};(ch.data||[]).forEach(c=>meChecks[c.item_id]=c);meLoaded=true;
+  meMsg('Ticks and notes save straight away for everyone.');renderMonth();}
+function meRegProg(key){const all=data.length,done=data.filter(r=>r[key]).length;return {all,done,out:data.filter(r=>!r[key])};}
+function renderMonth(){
+  if(!$('meList'))return;
+  $('meAddBox').hidden=!IS_ADMIN;
+  if(!meLoaded){$('meSum').innerHTML='<span class="muted">Open this tab after signing in to load the checklist.</span>';$('meList').innerHTML='';return;}
+  const n=meItems.length,d=meItems.filter(i=>meChecks[i.id]&&meChecks[i.id].done).length,pct=n?Math.round(d/n*100):0;
+  $('meSum').innerHTML=`<div class="bigpct ${d===n&&n?'':d?'part':'none'}">${d}/${n}</div><div class="sumtx"><b>${meLabel(meMonth)}</b><br>${d===n&&n?'✓ Month end complete':n-d+' item'+(n-d===1?'':'s')+' still open'}</div><div class="sumbar"><b style="width:${pct}%"></b></div>`;
+  $('meList').innerHTML=n?meItems.map((it,ix)=>{const c=meChecks[it.id]||{},on=!!c.done;
+    let prog='';
+    if(it.link_key){const g=meRegProg(it.link_key),p=g.all?Math.round(g.done/g.all*100):0,col=p===100?'#16a34a':p?'#f59e0b':'#cbd5e1';
+      prog=`<div class="meprog"><span>Case Register:</span><div class="bar"><b style="width:${p}%;background:${col}"></b></div><span class="cnt">${g.done} / ${g.all} cases (${p}%)</span>${g.out.length?`<a data-me-out="${it.id}">${meOpen[it.id]?'Hide':'Show'} ${g.out.length} outstanding</a>`:''}</div>`+
+        (meOpen[it.id]&&g.out.length?`<div class="meout"><table><thead><tr><th>No.</th><th>CRM</th><th>Client Name</th><th>Allocated PIC</th><th>Tax Status</th></tr></thead><tbody>${g.out.slice().sort((a,b)=>(+a.no||1e9)-(+b.no||1e9)).map(r=>`<tr><td>${esc(r.no)}</td><td>${esc(r.crm)}</td><td>${esc(r.name)}</td><td>${esc(r.pic)}</td><td>${esc(r.tax)}</td></tr>`).join('')}</tbody></table></div>`:'');}
+    return `<div class="meitem ${on?'done':''}"><button type="button" class="mebtn ${on?'on':''}" data-me-tick="${it.id}" title="${on?'Done — click to undo':'Click to mark done'}">✓</button>
+      <div><div class="metop"><span class="melabel">${esc(it.label)}</span>${on?`<span class="meby">✓ Done by ${esc(c.done_by||'—')} · ${esc(c.done_at?meWhen(c.done_at):'')}</span>`:'<span class="meby no">Not done yet</span>'}
+        ${IS_ADMIN?`<span class="meadm">${ix?`<button class="rowbtn" data-me-up="${it.id}" title="Move up">▲</button>`:''}<button class="rowbtn edit" data-me-ren="${it.id}" title="Rename item">✏️</button><button class="rowbtn del" data-me-del="${it.id}" title="Remove item">🗑️</button></span>`:''}</div>
+        ${prog}
+        <input class="menote" data-me-note="${it.id}" placeholder="Note (optional)" value="${esc(c.note||'')}"></div></div>`;}).join('')
+    :'<div class="card muted">No checklist items yet.'+(IS_ADMIN?' Use “Add checklist item” to create one.':'')+'</div>';
+}
+async function meSaveCheck(id,patch){
+  const cur=meChecks[id]||{month:meMonth,item_id:id,done:false,note:''};
+  const row={month:meMonth,item_id:id,done:cur.done,done_by:cur.done_by||null,done_at:cur.done_at||null,note:cur.note||'',...patch,updated_at:new Date().toISOString()};
+  const {data:out,error}=await sb.from('jun_fye_me_checks').upsert(row,{onConflict:'month,item_id'}).select().single();
+  if(error){meMsg('Not saved: '+error.message,true);return false;}
+  meChecks[id]=out;meMsg('Saved ✓ '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));return true;}
+$('meMonth').addEventListener('change',e=>{meMonth=e.target.value;meOpen={};meLoad();});
+$('meList').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-me-tick],[data-me-out],[data-me-ren],[data-me-del],[data-me-up]');if(!t||!sb)return;
+  if(t.dataset.meOut){const id=t.dataset.meOut;meOpen[id]=!meOpen[id];renderMonth();return;}
+  if(t.dataset.meTick){const id=t.dataset.meTick,on=!(meChecks[id]&&meChecks[id].done);t.disabled=true;
+    await meSaveCheck(id,on?{done:true,done_by:(me&&(me.name||me.email))||'',done_at:new Date().toISOString()}:{done:false,done_by:null,done_at:null});renderMonth();return;}
+  if(!IS_ADMIN)return;
+  const it=meItems.find(i=>i.id===(t.dataset.meRen||t.dataset.meDel||t.dataset.meUp));if(!it)return;
+  if(t.dataset.meRen){modal({title:'Rename checklist item',text:it.label,editable:true,buttons:[{t:'Cancel'},{t:'Save',cls:'primary',keep:true,fn:async()=>{const v=($('mText')&&$('mText').value||'').trim();if(!v)return;
+      const {error}=await sb.from('jun_fye_me_items').update({label:v}).eq('id',it.id);closeModal();if(error)return meMsg('Not saved: '+error.message,true);it.label=v;renderMonth();}}]});return;}
+  if(t.dataset.meDel){ask('Remove checklist item?','“'+it.label+'” will be removed from every month for everyone. Ticks already recorded are kept in the database.','Remove',async()=>{
+      const {error}=await sb.from('jun_fye_me_items').update({active:false}).eq('id',it.id);if(error)return meMsg('Not removed: '+error.message,true);meItems=meItems.filter(i=>i!==it);renderMonth();});return;}
+  if(t.dataset.meUp){const ix=meItems.indexOf(it);if(ix<1)return;[meItems[ix-1],meItems[ix]]=[meItems[ix],meItems[ix-1]];
+    const res=await Promise.all(meItems.map((x,i)=>{x.sort=i+1;return sb.from('jun_fye_me_items').update({sort:i+1}).eq('id',x.id);}));
+    const er=res.find(r=>r.error);if(er)meMsg('Order not saved: '+er.error.message,true);renderMonth();}
+});
+$('meList').addEventListener('change',async e=>{const n=e.target.closest('[data-me-note]');if(!n||!sb)return;await meSaveCheck(n.dataset.meNote,{note:n.value.trim()});});
+$('meAdd').addEventListener('click',()=>{if(!IS_ADMIN||!sb)return;
+  modal({title:'Add checklist item',msg:'Item name (applies to every month):',text:'',editable:true,buttons:[{t:'Cancel'},{t:'Add',cls:'primary',keep:true,fn:async()=>{const v=($('mText')&&$('mText').value||'').trim();if(!v)return;
+    const {data:row,error}=await sb.from('jun_fye_me_items').insert({label:v,sort:meItems.length+1}).select().single();closeModal();
+    if(error)return meMsg('Not added: '+error.message,true);meItems.push(row);renderMonth();}}]});});
+meInitMonths();
+
+function render(){renderDash();renderTeam();renderRegister();renderMonth();}
 
 /* ---------- log book (admin only; read access enforced by the database) ---------- */
 const LOG_LABEL={no:'No.',crm:'CRM',name:'Client',grp:'Group',cstatus:'Client Status',backlog:'Backlog Yr',diff:'Difficulty',reviewer:'Reviewer',pic:'PIC',pic_fill:'PIC colour',tax:'Tax Status',
@@ -1079,6 +1188,7 @@ function initHeader(){
 function showPage(p){if(p==='log'&&!IS_ADMIN)p='dash';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===p));document.querySelectorAll('.page').forEach(s=>s.hidden=s.id!=='page-'+p);
   if(p==='reg'){$('scrollTopInner').style.width=$('tbl').scrollWidth+'px';setFreeze();}
   if(p==='log')logLoad(false);
+  if(p==='me'){if(meLoaded)renderMonth();else meLoad();}
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showPage(t.dataset.page)));
 document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(m=>m.classList.remove('open')));
