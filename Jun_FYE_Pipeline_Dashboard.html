@@ -97,46 +97,18 @@
   td.stage-cell{white-space:nowrap;font-weight:600}
   td.nw{white-space:nowrap}
   td.actions{white-space:nowrap}
-  /* month end checklist (director monitor) */
-  .mectl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .mectl select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;background:#fff}
-  .mectl select:disabled{opacity:.45}
-  .mechk{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto;cursor:pointer}
-  .mecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-  .mecard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid #cbd5e1}
-  .mecard.main{border-top-color:#16a34a;background:#f7fef9}
-  .mecard .v{font-size:28px;font-weight:800;line-height:1.1;color:var(--ink)}
-  .mecard.main .v{color:#15803d}
-  .mecard .v small{font-size:14px;color:var(--muted);font-weight:600}
-  .mecard .l{font-size:12px;font-weight:700;color:#334155;margin-top:4px}
-  .mecard .s{font-size:11px;color:var(--muted)}
-  .mecard .mbar{height:7px;border-radius:99px;background:#eef2f7;overflow:hidden;margin-top:8px}
-  .mecard .mbar b{display:block;height:100%;border-radius:99px}
-  table.metbl{width:100%;border-collapse:collapse;font-size:13px}
-  .metbl th,.metbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
-  .metbl th{background:#f8fafc;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;cursor:pointer}
-  .metbl th.c,.metbl td.c{text-align:center}
-  .metbl tr.prow{cursor:pointer}
-  .metbl tr.prow:hover td{background:#f8fafc}
-  .metbl tr.prow td.who{font-weight:700}
-  .metbl tr.prow td.who .car{display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
-  .metbl tr.prow.open td.who .car{transform:rotate(90deg)}
-  .metbl tr.tot td{font-weight:800;background:#f1f4f8;border-top:2px solid var(--line)}
-  .cnum{font-weight:700}.cnum.full{color:#15803d}.cnum.zero{color:#b42318}
-  .pbar{display:flex;align-items:center;gap:8px;min-width:170px}
-  .pbar .bar{flex:1;height:10px;border-radius:99px;background:#eef2f7;overflow:hidden}
-  .pbar .bar b{display:block;height:100%;border-radius:99px}
-  .pbar span{font-weight:800;font-size:12.5px;min-width:38px;text-align:right}
-  .stp{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;border:1.5px solid}
-  .stp.ok{background:#16a34a;border-color:#16a34a;color:#fff}
-  .stp.part{background:#fef3c7;border-color:#f59e0b;color:#92400e}
-  .stp.none{background:#fee2e2;border-color:#f87171;color:#991b1b}
-  .stp.na{background:#f1f5f9;border-color:#cbd5e1;color:#64748b}
-  .metbl tr.drow td{background:#fbfdff;padding:0 10px 12px 34px;white-space:normal}
-  .metbl table.sub{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;border:1px solid var(--line);border-radius:8px}
-  .metbl table.sub th{cursor:default;font-size:10.5px;padding:5px 8px}
-  .metbl table.sub td{padding:5px 8px;white-space:nowrap}
-  .ck{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:13px;font-weight:900}
+  /* month end checklist — same look as Team Monitor */
+  .mesel{padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;font-family:inherit;background:#fff;color:#344054}
+  .mesel:disabled{opacity:.45}
+  #meTbl tr.prow{cursor:pointer}
+  #meTbl tr.prow td:first-child .car{display:inline-block;width:12px;font-size:9px;color:var(--muted);transition:transform .15s}
+  #meTbl tr.prow.open td:first-child .car{transform:rotate(90deg)}
+  #meTbl tr.drow td{background:#fbfcfe;padding:2px 10px 12px 28px;white-space:normal}
+  #meTbl table.sub{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--line);border-radius:8px}
+  #meTbl table.sub th{font-size:11px;padding:5px 8px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);text-align:left}
+  #meTbl table.sub td{padding:5px 8px;white-space:nowrap;border-bottom:1px solid #f2f4f7}
+  #meTbl .c{text-align:center}
+  .ck{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:12px;font-weight:900}
   .ck.y{background:#16a34a;color:#fff}.ck.n{background:#fff;border:2px solid #f87171;color:#f87171}
   /* closing checks (FYE load to ProB / Workflow closed / Brasstax locked) */
   #tbl .xcol{display:none}
@@ -452,21 +424,24 @@ body.present .metric .mv{font-size:24px}
   </section>
 
   <section id="page-me" class="page" hidden>
-    <div class="pagehead"><div><h2 class="pgttl">Month End Checklist</h2><div class="pgsub">Who has completed all 3 closing checks — FYE Load to ProB · Workflow (Closed) · Brasstax (Locked) — taken live from the Case Register ticks</div></div></div>
-    <div class="card mectl">
-      <label class="scopelbl" for="meScope">Cases</label>
-      <select id="meScope">
-        <option value="month">Filed in month (Tax Submission Date)</option>
-        <option value="filed">All filed cases (Submitted / MITRS Submitted)</option>
-        <option value="all">All cases</option>
-      </select>
-      <label class="scopelbl" for="meMonth">Month</label><select id="meMonth"></select>
-      <label class="scopelbl" for="meBy">Group by</label>
-      <select id="meBy"><option value="pic">Allocated PIC</option><option value="reviewer">Reviewer</option></select>
-      <label class="mechk"><input type="checkbox" id="meOnlyOpen"> Only people with outstanding checks</label>
+    <div class="pagehead"><div><h2 class="pgttl">Month End Checklist</h2><div class="pgsub">Closing checks per <span id="meByNote">reviewer</span> · <span id="meScopeNote"></span></div></div><span class="recon" id="reconMe"></span></div>
+    <div class="card">
+      <div class="scoperow">
+        <label class="scopelbl" for="meScope">Cases</label>
+        <select id="meScope" class="mesel">
+          <option value="month">Filed in month (Tax Submission Date)</option>
+          <option value="filed">All filed cases</option>
+          <option value="all">All cases</option>
+        </select>
+        <select id="meMonth" class="mesel"></select>
+        <label class="scopelbl" for="meBy">Group by</label>
+        <select id="meBy" class="mesel"><option value="reviewer">Reviewer</option><option value="pic">Allocated PIC</option></select>
+        <span class="muted">click a name to see the cases still outstanding</span>
+      </div>
+      <div class="stagekey" id="meKey"></div>
+      <h3 id="meTblTitle">By reviewer</h3>
+      <div class="tblbox" id="meTbl"></div>
     </div>
-    <div class="mecards" id="meCards"></div>
-    <div class="card"><h3 id="meTblTitle">By Allocated PIC</h3><div class="tblbox" id="meTbl"></div></div>
   </section>
 
   <section id="page-team" class="page" hidden>
@@ -1058,55 +1033,51 @@ function parseCSV(text){
 }
 
 /* ---------- toolbar ---------- */
-/* ---------- Month End Checklist: director monitor of the 3 closing checks, by person ---------- */
+/* ---------- Month End Checklist: closing checks per reviewer / PIC (Team Monitor layout) ---------- */
 const meMonths=(()=>{const out=[];for(let d=new Date(2026,6,1);d<=new Date(2027,2,1);d.setMonth(d.getMonth()+1))out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));return out;})();
 const meLabel=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});};
-let meOpen={},meSortK='pct',meSortDir=1;
+const ME_COLS=[{k:'fyeProb',l:'FYE Load to ProB',hex:'#2563eb'},{k:'wfClosed',l:'Workflow (Closed)',hex:'#7c3aed'},{k:'btLocked',l:'Brasstax (Locked)',hex:'#0d9488'},{k:'all3',l:'All 3 done',hex:'#16a34a'}];
+let meOpen={};
 function meInit(){const now=new Date(),cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const def=meMonths.includes(cur)?cur:meMonths[meMonths.length-1];
   $('meMonth').innerHTML=meMonths.map(m=>`<option value="${m}" ${m===def?'selected':''}>${meLabel(m)}</option>`).join('');
-  ['meScope','meMonth','meBy','meOnlyOpen'].forEach(id=>$(id).addEventListener('change',()=>{meOpen={};renderMonth();}));}
+  $('meKey').innerHTML=ME_COLS.map(c=>`<span><i style="background:${c.hex}"></i>${c.l}</span>`).join('')+'<span><i style="background:#f04438"></i>Outstanding</span>';
+  ['meScope','meMonth','meBy'].forEach(id=>$(id).addEventListener('change',()=>{meOpen={};renderMonth();}));}
 function meScopeRows(){const sc=$('meScope').value,m=$('meMonth').value;
   if(sc==='all')return data.slice();
   const f=data.filter(isFiled);return sc==='filed'?f:f.filter(r=>String(r.taxDate||'').slice(0,7)===m);}
 const meAll=r=>TICK_KEYS.every(k=>r[k]);
-function meStatus(done,n){if(!n)return '<span class="stp na">No cases</span>';if(done===n)return '<span class="stp ok">✓ Complete</span>';if(done)return '<span class="stp part">In progress</span>';return '<span class="stp none">Not started</span>';}
-function mePbar(done,n){const p=n?Math.round(done/n*100):0,c=p===100?'#16a34a':p>=50?'#f59e0b':p?'#fb923c':'#f87171';
-  return `<div class="pbar"><div class="bar"><b style="width:${p}%;background:${c}"></b></div><span style="color:${p===100?'#15803d':'#334155'}">${p}%</span></div>`;}
-const meCnt=(v,n)=>`<span class="cnum ${n&&v===n?'full':v===0&&n?'zero':''}">${v}</span><span class="muted"> / ${n}</span>`;
+const meVal=(rs,k)=>k==='all3'?rs.filter(meAll).length:rs.filter(r=>r[k]).length;
 function renderMonth(){
   if(!$('meTbl'))return;
   const sc=$('meScope').value,by=$('meBy').value,byLbl=by==='pic'?'Allocated PIC':'Reviewer';
-  $('meMonth').disabled=sc!=='month';
-  const rows=meScopeRows(),N=rows.length,all3=rows.filter(meAll).length;
-  const scopeTx=sc==='month'?'filed in '+meLabel($('meMonth').value):sc==='filed'?'filed to date':'in the register';
-  const card=(v,n,l,s,main)=>{const p=n?Math.round(v/n*100):0;return `<div class="mecard ${main?'main':''}"><div class="v">${v}<small> / ${n}</small></div><div class="l">${l}</div><div class="s">${s}</div><div class="mbar"><b style="width:${p}%;background:${p===100?'#16a34a':p?'#f59e0b':'#f87171'}"></b></div></div>`;};
-  $('meCards').innerHTML=card(all3,N,'All 3 checks complete',(N?Math.round(all3/N*100):0)+'% of cases '+scopeTx,true)+
-    TICKS.map(t=>{const v=rows.filter(r=>r[t.k]).length;return card(v,N,t.l,(N-v)+' outstanding');}).join('');
-  // group
-  const g={};rows.forEach(r=>{const k=(r[by]||'').trim()||'(Unassigned)';(g[k]=g[k]||[]).push(r);});
-  let list=Object.keys(g).map(k=>{const rs=g[k],o={who:k,rows:rs,n:rs.length,all:rs.filter(meAll).length};TICKS.forEach(t=>o[t.k]=rs.filter(r=>r[t.k]).length);o.pct=o.n?o.all/o.n:0;o.out=o.n-o.all;return o;});
-  if($('meOnlyOpen').checked)list=list.filter(o=>o.out>0);
-  list.sort((a,b)=>{let x=a[meSortK],y=b[meSortK];if(typeof x==='string'){x=x.toLowerCase();y=y.toLowerCase();}return (x>y?1:x<y?-1:0)*meSortDir||a.who.localeCompare(b.who);});
-  $('meTblTitle').textContent='By '+byLbl+' — cases '+scopeTx;
-  if(!N){$('meTbl').innerHTML=`<p class="muted" style="margin:6px 0">No cases ${scopeTx}${sc==='month'?' (based on Tax Submission Date). Try another month or “All filed cases”.':'.'}</p>`;return;}
-  const th=(k,l,c)=>`<th data-me-sort="${k}" class="${c||''}">${l}${meSortK===k?(meSortDir>0?' ▲':' ▼'):''}</th>`;
-  let h=`<table class="metbl"><thead><tr>${th('who',byLbl)}${th('n','Cases','c')}${TICKS.map(t=>th(t.k,t.l,'c')).join('')}${th('all','All 3 done','c')}${th('pct','Completion')}${th('out','Status','c')}</tr></thead><tbody>`;
-  list.forEach(o=>{const open=!!meOpen[o.who];
-    h+=`<tr class="prow ${open?'open':''}" data-me-who="${esc(o.who)}"><td class="who"><span class="car">▶</span>${esc(o.who)}</td><td class="c">${o.n}</td>${TICKS.map(t=>`<td class="c">${meCnt(o[t.k],o.n)}</td>`).join('')}<td class="c">${meCnt(o.all,o.n)}</td><td>${mePbar(o.all,o.n)}</td><td class="c">${meStatus(o.all,o.n)}</td></tr>`;
-    if(open){const out=o.rows.filter(r=>!meAll(r)).sort((a,b)=>(+a.no||1e9)-(+b.no||1e9));
-      h+=`<tr class="drow"><td colspan="${TICKS.length+5}">`+(out.length?`<div class="muted" style="margin:6px 0 2px">${out.length} case${out.length===1?'':'s'} not yet complete:</div><table class="sub"><thead><tr><th>No.</th><th>CRM</th><th>Client Name</th><th>${by==='pic'?'Reviewer':'Allocated PIC'}</th><th>Tax Status</th><th>Tax Submitted</th>${TICKS.map(t=>`<th class="c">${t.l}</th>`).join('')}</tr></thead><tbody>`+
+  $('meMonth').hidden=sc!=='month';
+  const rows=meScopeRows();
+  const scopeTx=sc==='month'?'filed in '+meLabel($('meMonth').value):sc==='filed'?'all filed cases':'all cases';
+  $('meScopeNote').textContent=scopeTx+' · '+rows.length+' cases';$('meByNote').textContent=byLbl.toLowerCase();
+  $('meTblTitle').textContent='By '+byLbl.toLowerCase();
+  const key=r=>(r[by]||'').trim()||(by==='pic'?'(No PIC)':'(No reviewer)');
+  const groups=by==='reviewer'?ordered(rows,key,REVIEWERS):ordered(rows,key,[]);
+  const heat=(hex,v,t)=>{if(!v)return `<td class="right"><span class="muted">0</span></td>`;const a=Math.round(255*(.10+.50*(t?v/t:0))).toString(16).padStart(2,'0');return `<td class="right hc" style="background:${hex}${a}">${v}</td>`;};
+  const outc=(v)=>v?`<td class="right hc" style="background:#f0443826;color:#b42318">${v}</td>`:`<td class="right"><span style="color:#15803d;font-weight:700">✓</span></td>`;
+  const pfc=(f,t)=>{const p=t?Math.round(f/t*100):0;return `<td class="right"><span class="pf"><i><b style="width:${p}%"></b></i>${p}%</span></td>`;};
+  const head=`<tr><th>${byLbl}</th><th class="right">Total</th>`+ME_COLS.map(c=>`<th class="right"><span class="hd" style="border-color:${c.hex}">${c.l}</span></th>`).join('')+`<th class="right"><span class="hd" style="border-color:#f04438">Outstanding</span></th><th class="right">% Complete</th></tr>`;
+  const tot={t:0};ME_COLS.forEach(c=>tot[c.k]=0);
+  const body=groups.map(g=>{const rs=rows.filter(r=>key(r)===g),t=rs.length,v={};ME_COLS.forEach(c=>{v[c.k]=meVal(rs,c.k);tot[c.k]+=v[c.k];});tot.t+=t;
+    const open=!!meOpen[g];
+    let h=`<tr class="prow ${open?'open':''}" data-me-who="${esc(g)}"><td><span class="car">▶</span>${esc(g)}</td><td class="right b">${t}</td>`+ME_COLS.map(c=>heat(c.hex,v[c.k],t)).join('')+outc(t-v.all3)+pfc(v.all3,t)+'</tr>';
+    if(open){const out=rs.filter(r=>!meAll(r)).sort((a,b)=>(+a.no||1e9)-(+b.no||1e9));
+      h+=`<tr class="drow"><td colspan="${ME_COLS.length+4}">`+(out.length?`<table class="sub"><thead><tr><th>No.</th><th>CRM</th><th>Client Name</th><th>${by==='pic'?'Reviewer':'Allocated PIC'}</th><th>Tax Status</th><th>Tax Submitted</th>${TICKS.map(t=>`<th class="c">${t.l}</th>`).join('')}</tr></thead><tbody>`+
         out.map(r=>`<tr><td>${esc(r.no)}</td><td>${esc(r.crm)}</td><td>${esc(r.name)}</td><td>${esc(by==='pic'?r.reviewer:r.pic)||'<span class="muted">—</span>'}</td><td>${esc(r.tax)}</td><td>${r.taxDate?esc(dmy(r.taxDate)):'<span class="muted">—</span>'}</td>${TICKS.map(t=>`<td class="c"><span class="ck ${r[t.k]?'y':'n'}">${r[t.k]?'✓':'✗'}</span></td>`).join('')}</tr>`).join('')+'</tbody></table>'
         :'<div style="margin:6px 0;color:#15803d;font-weight:700">✓ All cases complete</div>')+'</td></tr>';}
-  });
-  const T={n:N,all:all3};TICKS.forEach(t=>T[t.k]=rows.filter(r=>r[t.k]).length);
-  h+=`<tr class="tot"><td>Total (${list.length} ${list.length===1?'person':'people'})</td><td class="c">${N}</td>${TICKS.map(t=>`<td class="c">${meCnt(T[t.k],N)}</td>`).join('')}<td class="c">${meCnt(all3,N)}</td><td>${mePbar(all3,N)}</td><td class="c">${meStatus(all3,N)}</td></tr></tbody></table>`;
-  $('meTbl').innerHTML=h;
+    return h;}).join('');
+  const totrow=`<tr class="totrow"><td>TOTAL</td><td class="right">${tot.t}</td>`+ME_COLS.map(c=>`<td class="right">${tot[c.k]}</td>`).join('')+`<td class="right">${tot.t-tot.all3}</td><td class="right">${tot.t?Math.round(tot.all3/tot.t*100):0}%</td></tr>`;
+  $('meTbl').innerHTML=`<table class="mtbl"><thead>${head}</thead><tbody>${body}${totrow}</tbody></table>`+(rows.length?'':`<p class="muted" style="margin:8px 2px 0">No cases ${scopeTx}${sc==='month'?' (based on Tax Submission Date) — try another month or “All filed cases”.':'.'}</p>`);
+  const iss=[];if(tot.t!==rows.length)iss.push('Grouped total '+tot.t+' ≠ '+rows.length+' cases in view');
+  ME_COLS.forEach(c=>{if(tot[c.k]>tot.t)iss.push(c.l+' exceeds total');});
+  renderRecon('reconMe',iss);
 }
-$('meTbl').addEventListener('click',e=>{
-  const s=e.target.closest('[data-me-sort]');if(s){const k=s.dataset.meSort;if(meSortK===k)meSortDir*=-1;else{meSortK=k;meSortDir=k==='who'?1:(k==='pct'?1:-1);}renderMonth();return;}
-  const r=e.target.closest('tr.prow');if(r){const w=r.dataset.meWho;meOpen[w]=!meOpen[w];renderMonth();}
-});
+$('meTbl').addEventListener('click',e=>{const r=e.target.closest('tr.prow');if(r){const w=r.dataset.meWho;meOpen[w]=!meOpen[w];renderMonth();}});
 meInit();
 
 function render(){renderDash();renderTeam();renderRegister();renderMonth();}
